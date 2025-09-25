@@ -3,7 +3,7 @@ using Amazon.BedrockRuntime;
 using Amazon.BedrockRuntime.Model;
 using System.Diagnostics;
 using System.Text.Json;
-using UBC_LLM_Hub.LlmModels.Models;
+using UBC_LLM_Hub.Models.Models;
 
 namespace UBC_LLM_Hub.Services
 {
@@ -93,14 +93,14 @@ namespace UBC_LLM_Hub.Services
             }
         }
 
-        public async Task<ChatResponse> InvokeModelAsync(ChatRequest request)
+        public async Task<ModelResponse> InvokeModelAsync(ModelRequest request)
         {
             var stopwatch = Stopwatch.StartNew();
             try
             {
                 if (!_models.TryGetValue(request.Model, out var modelConfig))
                 {
-                    return new ChatResponse
+                    return new ModelResponse
                     {
                         Success = false,
                         ErrorMessage = $"Model '{request.Model}' not found",
@@ -111,7 +111,7 @@ namespace UBC_LLM_Hub.Services
                 // Check if model is available
                 if (!modelConfig.Availability)
                 {
-                    return new ChatResponse
+                    return new ModelResponse
                     {
                         Success = false,
                         ErrorMessage = $"Model '{request.Model}' is currently unavailable",
@@ -129,7 +129,7 @@ namespace UBC_LLM_Hub.Services
             {
                 stopwatch.Stop();
                 _logger.LogError(ex, "Error invoking model {ModelName}", request.Model);
-                return new ChatResponse
+                return new ModelResponse
                 {
                     Success = false,
                     ErrorMessage = ex.Message,
@@ -138,7 +138,7 @@ namespace UBC_LLM_Hub.Services
             }
         }
 
-        private async Task<ChatResponse> InvokeModelWithConfig(ChatRequest request, ModelConfig config)
+        private async Task<ModelResponse> InvokeModelWithConfig(ModelRequest request, ModelConfig config)
         {
             var bedrockClient = GetBedrockClientForRegion(config.Region);
             
@@ -156,7 +156,7 @@ namespace UBC_LLM_Hub.Services
             return ParseResponse(responseBody, config);
         }
 
-        private string CreateRequestBody(ChatRequest request, ModelConfig config)
+        private string CreateRequestBody(ModelRequest request, ModelConfig config)
         {
             var temperature = request.Temperature ?? config.Temperature;
             var maxTokens = request.MaxTokens ?? config.MaxTokens;
@@ -275,7 +275,7 @@ namespace UBC_LLM_Hub.Services
             return cleanedResponse.Trim();
         }
 
-        private ChatResponse ParseResponse(JsonElement responseBody, ModelConfig config)
+        private ModelResponse ParseResponse(JsonElement responseBody, ModelConfig config)
         {
             try
             {
@@ -337,7 +337,7 @@ namespace UBC_LLM_Hub.Services
                         responseText = response.GetString() ?? "";
                 }
 
-                return new ChatResponse
+                return new ModelResponse
                 {
                     Response = responseText,
                     TokensUsed = tokensUsed,
@@ -347,7 +347,7 @@ namespace UBC_LLM_Hub.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error parsing response for model {ModelId}", config.ModelId);
-                return new ChatResponse
+                return new ModelResponse
                 {
                     Success = false,
                     ErrorMessage = "Failed to parse model response"

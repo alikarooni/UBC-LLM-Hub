@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using UBC_LLM_Hub.Models.Embeddings;
-using UBC_LLM_Hub.LlmModels.Models;
+using UBC_LLM_Hub.Models.Models;
 using UBC_LLM_Hub.Services;
 
 namespace UBC_LLM_Hub.Controllers
@@ -26,13 +26,13 @@ namespace UBC_LLM_Hub.Controllers
         /// <param name="request">The chat request with model name and parameters</param>
         /// <returns>Chat response from the specified model</returns>
         [HttpPost("chat")]
-        public async Task<ActionResult<ChatResponse>> InvokeModel([FromBody] ChatRequest request)
+        public async Task<ActionResult<ModelResponse>> InvokeModel([FromBody] ModelRequest request)
         {
             try
             {
                 if (string.IsNullOrEmpty(request.Model))
                 {
-                    return BadRequest(new ChatResponse
+                    return BadRequest(new ModelResponse
                     {
                         Success = false,
                         ErrorMessage = "ModelName is required"
@@ -51,7 +51,7 @@ namespace UBC_LLM_Hub.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error in chat endpoint for model {ModelName}", request.Model);
-                return StatusCode(500, new ChatResponse
+                return StatusCode(500, new ModelResponse
                 {
                     Success = false,
                     ErrorMessage = "Internal server error"
