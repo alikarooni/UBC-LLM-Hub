@@ -1,0 +1,12 @@
+{
+  "profiles": {
+    "UBC LLM Hub": {
+      "commandName": "Project",
+      "launchBrowser": false,
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      },
+      "applicationUrl": "https://localhost:60384;http://localhost:60385"
+    }
+  }
+}
