@@ -172,5 +172,34 @@ namespace UBC_LLM_Hub.Controllers
                 return StatusCode(500, "Internal server error");
             }
         }
+
+        /// <summary>
+        /// Health check endpoint to verify application is alive
+        /// </summary>
+        /// <returns>Application status</returns>
+        [HttpGet("health")]
+        public ActionResult<object> HealthCheck()
+        {
+            try
+            {
+                return Ok(new
+                {
+                    status = "alive",
+                    timestamp = DateTime.UtcNow,
+                    application = "UBC LLM Hub",
+                    environment = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") ?? "Unknown"
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error in health check endpoint");
+                return StatusCode(500, new
+                {
+                    status = "error",
+                    timestamp = DateTime.UtcNow,
+                    error = "Internal server error"
+                });
+            }
+        }
     }
 }
